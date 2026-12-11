@@ -13,7 +13,7 @@ wp_enqueue_script('__tagembed__script-upgrade-js', TAGEMBED_PLUGIN_URL . '/asset
 		To upgrade your plan, manage your subscription, or view billing details, please visit the Tagembed app.</p>
 	</br>
 	<a class="__tagembed__btn" href="https://app.tagembed.com/price" target="_blank" id="__tagembed__book_demo_free_btn"> Upgrade Now</a>
-	<a class="__tagembed__btn __tagembed__intercom_chat_btn" href="javascript:void(0);"> Chat with Us</a>
+	<a class="__tagembed__btn __tagembed__chat_btn" href="javascript:void(0);"> Chat with Us</a>
 </div>
 
 <div id="__tagembed__upgrade_plan_section" style="display: none;">

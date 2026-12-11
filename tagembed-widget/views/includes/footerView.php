@@ -11,15 +11,27 @@ endif;
 <!--Start-- Call Tagembed Chat And Plugin Version Script After Login And Register-->
 <?php if (!empty($__tagembed__user_details)) : ?>
 	<script type="text/javascript">
-		/*--Start-- Manage Intercom Chat And Setting Data */
-		window.addEventListener ? window.addEventListener("load", __tagembed__getAndManageIntercomSetting, false) : window.attachEvent && window.attachEvent("onload", __tagembed__getAndManageIntercomSetting);
+		/*--Start-- Manage TaggChat Support Chat */
+		var __tagembed__taggchat = {
+			scriptUrl: 'https://taggchat.tagembed.com/widget.js',
+			key: 'tb_fdc36451219d7b13d04c6b4c1c7be963',
+			requested: false,
+			authRetries: 0,
+			lastAuthRetryAt: 0
+		};
+		/* Calls Made Before The Loader Boots Are Queued Here, The Loader Picks Up window.TaggChat.q */
+		window.TaggChat = window.TaggChat || function() {
+			(window.TaggChat.q = window.TaggChat.q || []).push([].slice.call(arguments));
+		};
+		window.addEventListener ? window.addEventListener("load", __tagembed__loadTaggChat, false) : window.attachEvent && window.attachEvent("onload", __tagembed__loadTaggChat);
 
-		function __tagembed__getAndManageIntercomSetting() {
+		/* Fetches A Fresh Signed Ticket From The Server ( Empty String When It Is Not Available ) */
+		function __tagembed__getTaggChatTicket() {
 			let formData = new FormData();
 			formData.append('action', 'tagembed_data');
 			formData.append('__tagembed__ajax_call_nones', __tagembed__ajax_call_nones);
-			formData.append('__tagembed__ajax_action', '__tagembed__get_and_manage_intercom_chat_setting');
-			fetch(__tagembed__ajax_url, {
+			formData.append('__tagembed__ajax_action', '__tagembed__get_and_manage_taggchat_setting');
+			return fetch(__tagembed__ajax_url, {
 				method: 'POST',
 				headers: {
 					'x-requested-with': 'XMLHttpRequest'
@@ -28,68 +40,62 @@ endif;
 			}).then(response => {
 				return response.json();
 			}).then(response => {
-				if (response.status == true) {
-					/*--Start--Manage Intercom Setting Data*/
-					window.intercomSettings = {
-						api_base: "https://api-iam.intercom.io",
-						app_id: "veiaqij8",
-						email: response.data.email,
-						user_id: response.data.userId,
-						user_hash: response.data.userHash,
-						name: response.data.name,
-					};
-					/*--End--Manage Intercom Setting Data*/
-					/*--Start--Manage Intercom Calling Script*/
-					var w = window;
-					var ic = w.Intercom;
-					if (typeof ic === "function") {
-						ic('reattach_activator');
-						ic('update', w.intercomSettings);
-					} else {
-						var d = document;
-						var i = function() {
-							i.c(arguments);
-						};
-						i.q = [];
-						i.c = function(args) {
-							i.q.push(args);
-						};
-						w.Intercom = i;
-						var l = function() {
-							var s = d.createElement('script');
-							s.type = 'text/javascript';
-							s.async = true;
-							s.src = 'https://widget.intercom.io/widget/veiaqij8';
-							var x = d.getElementsByTagName('script')[0];
-							x.parentNode.insertBefore(s, x);
-						};
-						if (document.readyState === 'complete') {
-							l();
-						} else if (w.attachEvent) {
-							w.attachEvent('onload', l);
-						} else {
-							w.addEventListener('load', l, false);
-						}
-					}
-					/*--End--Manage Intercom Calling Script*/
+				if (response.status == true && response.data && response.data.token)
+					return String(response.data.token);
+				return '';
+			});
+		}
+
+		function __tagembed__loadTaggChat() {
+			if (__tagembed__taggchat.requested)
+				return;
+			__tagembed__taggchat.requested = true;
+			__tagembed__getTaggChatTicket().then(token => {
+				if (token === '') {
+					__tagembed__taggchat.requested = false; /* Let The Chat Button Try Again */
+					return;
 				}
+				let script = document.createElement('script');
+				script.src = __tagembed__taggchat.scriptUrl;
+				script.async = true;
+				script.setAttribute('data-key', __tagembed__taggchat.key);
+				script.setAttribute('data-user', token);
+				script.setAttribute('data-logged-in-only', '');
+				document.body.appendChild(script);
 			}).catch((error) => {
+				__tagembed__taggchat.requested = false;
 				console.log(error);
 			});
 		}
-		/*--Start-- Open Intercom Chat*/
+
+		/* Ticket Expired Or Rejected : Fetch A Fresh One And Log In Again. At Most 3 Tries In A Row
+		   ( A Quiet Period Of 2 Minutes Resets The Count ), So A Bad Ticket Never Reloads The Chat In A Loop */
+		window.addEventListener('taggchat:auth-error', function() {
+			let now = Date.now();
+			if (now - __tagembed__taggchat.lastAuthRetryAt > 120000)
+				__tagembed__taggchat.authRetries = 0;
+			if (__tagembed__taggchat.authRetries >= 3)
+				return;
+			__tagembed__taggchat.authRetries++;
+			__tagembed__taggchat.lastAuthRetryAt = now;
+			__tagembed__getTaggChatTicket().then(token => {
+				if (token !== '' && typeof window.TaggChat === 'function')
+					window.TaggChat('login', token);
+			}).catch((error) => {
+				console.log(error);
+			});
+		});
+		/*--Start-- Open TaggChat Chat*/
 		document.addEventListener('click', function(e) {
-			if (e.target.closest('.__tagembed__intercom_chat_btn')) {
+			if (e.target.closest('.__tagembed__chat_btn')) {
 				e.preventDefault();
-				if (typeof window.Intercom === "function") {
-					window.Intercom('show');
-				} else {
-					console.log('Intercom not loaded yet');
-				}
+				__tagembed__loadTaggChat(); /* Boots The Chat If The First Ticket Request Failed */
+				if (typeof window.TaggChat === 'function')
+					window.TaggChat('show'); /* Queued Until The Chat Is Ready */
 			}
 		});
-		/*--End-- Open Intercom Chat*/
-		/*--End-- Manage Intercom Chat And Setting Data */
+		/*--End-- Open TaggChat Chat*/
+		/*--End-- Manage TaggChat Support Chat */
 		/*--Start-- Manage Hide And Show plugin Upgrade Message*/
 		window.addEventListener ? window.addEventListener("load", __tagembed__plugin_version, false) : window.attachEvent && window.attachEvent("onload", __tagembed__plugin_version);
 

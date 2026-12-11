@@ -5,7 +5,7 @@ Tags: social media feed, Instagram feed, LinkedIn, google reviews, social media 
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 5.6
-Stable tag: 8.2
+Stable tag: 8.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -162,12 +162,12 @@ Free Plan: **Forever Free** includes
 
 == External services ==
 
-**1. Intercom - widget.intercom.io and api-iam.intercom.io**
+**1. TaggChat - taggchat.tagembed.com**
 
-Intercom powers the "Chat with Us" support chat on the Tagembed admin screens. When you are signed in, your email address, name, Tagembed user ID and a verification hash are sent to Intercom to identify your support conversation. Nothing is sent from your site's front end.
+TaggChat is the Tagembed support chat behind the "Chat with Us" button on the Tagembed admin screens. It loads only while you are signed in to your Tagembed account. To identify your support conversation, a short-lived signed ticket holding your Tagembed user ID, account owner ID and brand is created on the Tagembed server and sent to TaggChat, together with the address, title and referrer of the admin page where the chat is open. Nothing is sent from your site's front end.
 
-Terms and policies: https://www.intercom.com/legal/terms-and-policies
-Privacy policy: https://www.intercom.com/legal/privacy
+Terms of service: https://tagembed.com/terms-of-service/
+Privacy policy: https://tagembed.com/privacy-policy/
 
 == Installation ==
 
@@ -256,6 +256,9 @@ Support Forum: https://wordpress.org/support/plugin/tagembed-widget/
 Email: support@tagembed.com
 
 == Changelog ==
+
+= 8.3 =
+* The "Chat with Us" support chat now runs on TaggChat instead of Intercom.
 
 = 8.2 =
 * Performance improvements.
