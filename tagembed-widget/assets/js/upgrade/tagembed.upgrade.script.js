@@ -147,9 +147,9 @@ function __tagembed__applyCancelledPlanState() {
 /*--End-- Manage Cancelled Subscription State*/
 /*--Start-- Manage Upgrade Page Tabs*/
 function __tagembed__manageUpgradeTab(tabName) {
-	let planTab      = document.querySelector("#__tagembed__upgrade_tab_plan");
-	let invoiceTab   = document.querySelector("#__tagembed__upgrade_tab_invoice");
-	let planPanel    = document.querySelector("#__tagembed__upgrade_plan_panel");
+	let planTab = document.querySelector("#__tagembed__upgrade_tab_plan");
+	let invoiceTab = document.querySelector("#__tagembed__upgrade_tab_invoice");
+	let planPanel = document.querySelector("#__tagembed__upgrade_plan_panel");
 	let invoicePanel = document.querySelector("#__tagembed__invoice_section");
 	if (!planTab || !invoiceTab || !planPanel || !invoicePanel) return;
 	if (tabName === "invoice") {
@@ -338,7 +338,13 @@ function __tagembed__get_account_details() {
 						} else {
 							elemHTML = `${elemHTML}<li><img src="${__tagembed__plugin_url_for_js}assets/images/plan-cross.svg" alt="no-access" />LinkedIn Feed</li>`;
 						}
-						elemHTML = `${elemHTML}<li><img src="${__tagembed__plugin_url_for_js}assets/images/plan-ok.svg" alt="access" />${__tagembed__escapeText(response.data.Product[indexx][indexxx].PlanRule.updatesIntervalCron)} ${(response.data.Product[indexx][indexxx].PlanRule.unit_cron == 3600) ? "Hours" : "Mins"}  Update Time</li>`;
+
+						if (response.data.Product[indexx][indexxx].Plan.id == 67 || response.data.Product[indexx][indexxx].Plan.id == 53) {
+							elemHTML = `${elemHTML}<li><img src="${__tagembed__plugin_url_for_js}assets/images/plan-cross.svg" alt="no-access" />Manual, Once Every 24 Hours</li>`;
+						} else {
+							elemHTML = `${elemHTML}<li><img src="${__tagembed__plugin_url_for_js}assets/images/plan-ok.svg" alt="access" />${__tagembed__escapeText(response.data.Product[indexx][indexxx].PlanRule.updatesIntervalCron)} ${(response.data.Product[indexx][indexxx].PlanRule.unit_cron == 3600) ? "Hours" : "Mins"}  Update Time</li>`;
+						}
+
 						if (response.data.Product[indexx][indexxx].PlanRule.customCss == 0) {
 							elemHTML = `${elemHTML}<li><img src="${__tagembed__plugin_url_for_js}assets/images/plan-cross.svg" alt="no-access" />No Custom CSS</li>`;
 						} else {

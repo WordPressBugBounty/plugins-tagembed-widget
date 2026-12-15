@@ -4,7 +4,7 @@
  * Plugin Name:       Tagembed: Social Media Feeds and Customer Reviews Widget
  * Plugin URI:        https://tagembed.com/
  * Description:       Display social media feeds and user-generated content in an interactive widget.
- * Version:           8.3
+ * Version:           8.4
  * Author:            Tagembed
  * Author URI:        https://tagembed.com/
  * License:           GPLv3
@@ -16,7 +16,7 @@ if (!defined('WPINC')) :
 endif;
 
 /* --Start-- Create Constant */
-!defined('TAGEMBED_PLUGIN_VERSION')          && define('TAGEMBED_PLUGIN_VERSION', '8.3');
+!defined('TAGEMBED_PLUGIN_VERSION')          && define('TAGEMBED_PLUGIN_VERSION', '8.4');
 !defined('TAGEMBED_PLUGIN_DIR_PATH')         && define('TAGEMBED_PLUGIN_DIR_PATH', plugin_dir_path(__FILE__));
 !defined('TAGEMBED_PLUGIN_URL')              && define('TAGEMBED_PLUGIN_URL', plugin_dir_url(__FILE__));
 !defined('TAGEMBED_PLUGIN_REDIRECT_URL')     && define('TAGEMBED_PLUGIN_REDIRECT_URL', get_admin_url(null, 'admin.php?page='));
@@ -640,6 +640,24 @@ function ___tagembed__dataAjaxHandler()
 			$response = ___tagembed__manageApiResponse($response);
 			$response = !empty($response->message) ? $response->message : 'Done';
 			return ___tagembed__exitWithSuccess(['message' => $response]);
+			break;
+		case '__tagembed__update_feed_post':
+			if (empty($__tagembed__user_details) || empty($data->widgetId) || empty($data->feedId)) :
+				return ___tagembed__exitWithDanger();
+			endif;
+			/* --Start-- Manage Param Data */
+			$param['feedId']   = sanitize_key($data->feedId);
+			$param['widgetId'] = sanitize_key($data->widgetId);
+			$param['userId']   = sanitize_key($__tagembed__user_details->userId);
+			/* --End-- Manage Param Data */
+			$response = ___tagembed__wpApiCall(TAGEMBED_PLUGIN_API_URL . 'apifeed/updatepost', $param, ['Authorization:' . $__tagembed__user_details->accessToken]);
+			unset($param);
+			$response = ___tagembed__manageApiResponse($response);
+			return ___tagembed__exitWithSuccess([
+				'status'       => !empty($response->status) ? sanitize_key($response->status) : '',
+				'message'      => !empty($response->message) ? sanitize_text_field($response->message) : 'Done',
+				'nextUpdateAt' => !empty($response->nextUpdateAt) ? absint($response->nextUpdateAt) : 0
+			]);
 			break;
 		case '__tagembed__delete_feed':
 			if (empty($__tagembed__user_details) || empty($data->widgetId) || empty($data->feedId)) :

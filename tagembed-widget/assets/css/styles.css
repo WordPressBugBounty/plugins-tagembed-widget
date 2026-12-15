@@ -15,3 +15,14 @@
 /* The sanitizer removes javascript: URLs, so these action links no longer carry an href.
    This keeps their pointer cursor unchanged. */
 a.__tagembed__btn_reconn,a.__tagembed__btn__trash,a.__tagembed__selectbtn,a.__tagembed__okaybtn{cursor:pointer}
+/* --Start-- Update Feed Posts Now Button ( !important Only Overrides The Generic Button Rule Of This Area, Scoped To This Class ) */
+.__tagembed__moderation:has(.__tagembed__updatepost){flex-direction:row !important;align-items:center !important}
+.__tagembed__updatepost{display:inline-flex;align-items:center;margin-right:8px}
+button.__tagembed__btn__updatepost{display:inline-flex !important;align-items:center;justify-content:center;width:28px;height:28px;min-height:0 !important;padding:0 !important;margin:0 !important;border:1px solid rgba(34,113,177,.35) !important;border-radius:50% !important;background:rgba(34,113,177,.12) !important;box-shadow:none !important;cursor:pointer;line-height:1;transition:background-color .2s ease,border-color .2s ease}
+button.__tagembed__btn__updatepost i{display:inline-block;width:14px;height:14px;background:#2271b1;-webkit-mask:url(../images/update-post.svg) no-repeat center/contain;mask:url(../images/update-post.svg) no-repeat center/contain;transition:background-color .2s ease}
+button.__tagembed__btn__updatepost:hover:not([disabled]),button.__tagembed__btn__updatepost:focus-visible:not([disabled]){background:#2271b1 !important;border-color:#2271b1 !important}
+button.__tagembed__btn__updatepost:hover:not([disabled]) i,button.__tagembed__btn__updatepost:focus-visible:not([disabled]) i{background:#fff}
+button.__tagembed__btn__updatepost[disabled]{cursor:not-allowed;background:#f0f0f1 !important;border-color:#dcdcde !important}
+button.__tagembed__btn__updatepost[disabled] i{background:#a7aaad}
+.__tagembed__updatepost .tooltiptext{pointer-events:none}
+/* --End-- Update Feed Posts Now Button */

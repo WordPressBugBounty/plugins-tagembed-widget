@@ -21,6 +21,8 @@ function __tagembed__bindFeedActions(container) {
 				__tagembed__updateFeedStauts((this.getAttribute("data-tagembed-count") || ""));
 			} else if ("delete-feed" === action) {
 				__tagembed__deleteFeed((this.getAttribute("data-tagembed-feed-id") || ""), (this.getAttribute("data-tagembed-widget-id") || ""), (this.getAttribute("data-tagembed-box-id") || ""));
+			} else if ("update-feed-post" === action) {
+				__tagembed__updateFeedPost(this);
 			}
 		});
 	});
@@ -1297,6 +1299,95 @@ function __tagembed__deleteFeed(__tagembed__feed_id, __tagembed__widget_id, __ta
 	});
 }
 /*--End-- Delete Feed*/
+/*--Start-- Update Feed Posts Now*/
+/* Same Wording As The Server ( And Node ) For The Time Left */
+function __tagembed__updatePostWaitText(seconds) {
+	let hours = Math.floor(seconds / 3600);
+	let minutes = Math.ceil((seconds % 3600) / 60);
+	if (hours === 0)
+		return `${Math.max(1, minutes)} minute${minutes === 1 ? '' : 's'}`;
+	if (minutes === 0 || minutes === 60) {
+		hours = minutes === 60 ? hours + 1 : hours;
+		return `${hours} hour${hours === 1 ? '' : 's'}`;
+	}
+	return `${hours} hour${hours === 1 ? '' : 's'} ${minutes} minute${minutes === 1 ? '' : 's'}`;
+}
+/* Enabled Or Disabled From data-tagembed-next-update-at ( Unix Seconds ). While Locked The Tooltip Counts Down
+   Every Minute And The Button Turns Back On By Itself Once The 24 Hours Are Over */
+function __tagembed__setUpdatePostButtonState(button) {
+	if (!button) return;
+	if (button.__tagembed__updatePostTimer) {
+		clearTimeout(button.__tagembed__updatePostTimer);
+		button.__tagembed__updatePostTimer = null;
+	}
+	let nextUpdateAt = parseInt(button.getAttribute("data-tagembed-next-update-at") || "0", 10) || 0;
+	let secondsLeft = nextUpdateAt - Math.floor(Date.now() / 1000);
+	let tooltip = button.parentNode ? button.parentNode.querySelector(".tooltiptext") : null;
+	if (secondsLeft > 0) {
+		button.disabled = true;
+		if (tooltip)
+			tooltip.textContent = `Posts can be updated once every 24 hours. You can update this feed again in ${__tagembed__updatePostWaitText(secondsLeft)}.`;
+		button.__tagembed__updatePostTimer = setTimeout(function () {
+			if (document.body.contains(button))
+				__tagembed__setUpdatePostButtonState(button);
+		}, Math.min(secondsLeft, 60) * 1000);
+	} else {
+		button.disabled = false;
+		if (tooltip)
+			tooltip.textContent = "Update posts now. You can update each feed once every 24 hours.";
+	}
+}
+function __tagembed__updateFeedPost(button) {
+	let __tagembed__toast = new TagembedToast;
+	if (!button || button.disabled)
+		return;
+	let __tagembed__feed_id = __tagembed__validId(button.getAttribute("data-tagembed-feed-id"));
+	let __tagembed__widget_id = __tagembed__validId(button.getAttribute("data-tagembed-widget-id"));
+	if (!__tagembed__feed_id || !__tagembed__widget_id)
+		return __tagembed__toast.danger({ message: "Something went wrong. Please try after sometime", position: '__tagembed__is-top-right' });
+	button.disabled = true; /* No Second Request While This One Runs */
+	let formData = new FormData();
+	formData.append('feedId', __tagembed__feed_id);
+	formData.append('widgetId', __tagembed__widget_id);
+	formData.append('action', 'tagembed_data');
+	formData.append('__tagembed__ajax_call_nones', __tagembed__ajax_call_nones);
+	formData.append('__tagembed__ajax_action', '__tagembed__update_feed_post');
+	__tagembed__open_loader();
+	fetch(__tagembed__ajax_url, {
+		method: 'POST',
+		headers: {
+			'x-requested-with': 'XMLHttpRequest',
+		},
+		body: formData,
+	}).then(response => {
+		return response.json()
+	}).then(response => {
+		__tagembed__close_loader();
+		if (response.status == true) {
+			let __tagembed__next_update_at = parseInt((response.data && response.data.nextUpdateAt) || 0, 10) || 0;
+			if (__tagembed__next_update_at > 0)
+				button.setAttribute("data-tagembed-next-update-at", String(__tagembed__next_update_at));
+			__tagembed__setUpdatePostButtonState(button);
+			if (response.data && response.data.status === 'cooldown')
+				__tagembed__toast.warning({ message: response.data.message, position: '__tagembed__is-top-right' });
+			else
+				__tagembed__toast.success({ message: (response.data && response.data.message) ? response.data.message : "Please Wait Few Seconds For Post Update....", position: '__tagembed__is-top-right' });
+		} else {
+			__tagembed__setUpdatePostButtonState(button);
+			if (response.hasOwnProperty("message")) {
+				__tagembed__toast.danger({ message: response.message, position: '__tagembed__is-top-right' });
+			} else {
+				__tagembed__toast.danger({ message: "Something went wrong. Please try after sometime", position: '__tagembed__is-top-right' });
+			}
+		}
+	}).catch((error) => {
+		console.log(error);
+		__tagembed__close_loader();
+		__tagembed__setUpdatePostButtonState(button);
+		__tagembed__toast.danger({ message: "Something went wrong. Please try after sometime", position: '__tagembed__is-top-right' });
+	});
+}
+/*--End-- Update Feed Posts Now*/
 /*--Start-- Get Creadet Feed*/
 window.addEventListener ? window.addEventListener("load", __tagembed__getFeed, false) : window.attachEvent && window.attachEvent("onload", __tagembed__getFeed);
 function __tagembed__getFeed() {
@@ -1356,6 +1447,9 @@ function __tagembed__getFeed() {
 					elemHTML = `${elemHTML}Total Post <span>${__tagembed__escapeText(response.data[index].Feed.totalPost)}</span>`;
 					elemHTML = `${elemHTML}</div>`;
 					elemHTML = `${elemHTML}<div class="__tagembed__moderation">`;
+					/* Update Posts Now : Free Plan Only ( Decided By The Server ), Once Per Feed Every 24 Hours */
+					if (response.data[index].Feed.manualPostUpdate == 1)
+						elemHTML = `${elemHTML}<div class="__tagembed__updatepost tooltip"><button type="button" class="__tagembed__btn__updatepost" aria-label="Update posts now" data-tagembed-action="update-feed-post" data-tagembed-feed-id="${__tagembed__escapeAttr(__tagembed__validId(response.data[index].Feed.id))}" data-tagembed-widget-id="${__tagembed__escapeAttr(__tagembed__validId(response.data[index].Feed.wallId))}" data-tagembed-next-update-at="${__tagembed__escapeAttr(__tagembed__validId(response.data[index].Feed.nextPostUpdateAt) || '0')}"><i class="fas fa-sync-alt" aria-hidden="true"></i></button><span class="tooltiptext"></span></div>`;
 					elemHTML = `${elemHTML}<a class="__tagembed__btn__trash" data-tagembed-action="delete-feed" data-tagembed-feed-id="${__tagembed__escapeAttr(__tagembed__validId(response.data[index].Feed.id))}" data-tagembed-widget-id="${__tagembed__escapeAttr(__tagembed__validId(response.data[index].Feed.wallId))}" data-tagembed-box-id="${__tagembed__escapeAttr(__tagembed__feedbox_id)}" href="javascript:void(0);"><i class="fas fa-trash" aria-hidden="true"></i></a>`;
 					elemHTML = `${elemHTML}</div></div></li>`;
 					count++;
@@ -1364,6 +1458,7 @@ function __tagembed__getFeed() {
 				__tagembed__feed.style.display = 'flex';
 				__tagembed__setSafeHtml(__tagembed__feed_data, elemHTML);
 				__tagembed__bindFeedActions(__tagembed__feed_data);
+				__tagembed__feed_data.querySelectorAll(".__tagembed__btn__updatepost").forEach(__tagembed__setUpdatePostButtonState);
 				__tagembed__copycode.style.display = 'flex';
 				/*Manage Next And Back Link section Section*/
 				__tagembed__manageNextAndBackLinkSectionHideShow('block');

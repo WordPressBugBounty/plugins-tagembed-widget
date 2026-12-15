@@ -3,9 +3,9 @@ Contributors: tagembed
 Donate link: https://tagembed.com/
 Tags: social media feed, Instagram feed, LinkedIn, google reviews, social media aggregator
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 8.3
+Stable tag: 8.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -257,6 +257,9 @@ Email: support@tagembed.com
 
 == Changelog ==
 
+= 8.4 =
+* Free plan: added an "Update posts now" button on each feed. A feed can be updated once every 24 hours.
+
 = 8.3 =
 * The "Chat with Us" support chat now runs on TaggChat instead of Intercom.
 
@@ -325,6 +328,9 @@ Email: support@tagembed.com
 * Enhanced compatibility with WordPress themes and plugins.
 
 == Upgrade Notice ==
+
+= 8.4 =
+Free plan feeds now have an "Update posts now" button. Updating is recommended for all users.
 
 = 8.2 =
 Performance improvements and minor bug fixes.
